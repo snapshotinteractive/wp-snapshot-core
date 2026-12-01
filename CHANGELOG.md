@@ -8,6 +8,31 @@ minors with **Update now**; a major is installed by hand after the theme change.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
+- Email: a new **Snapshot → Email** tab, in place of an SMTP plugin. It sends through
+  Brevo's v3 API (`transport` `brevo`, key in `SNAPSHOT_MAIL_BREVO_KEY` or the admin), or
+  through PHP mail (`default`, unchanged behaviour and the default), or nowhere (`simulate`, for
+  staging). It has a sender override that keeps Reply-To, and a fallback to the server when Brevo
+  fails (on by default). A new table `{prefix}snapshot_mail_log` records every email by any
+  route: result, route, Brevo message id and error. It also keeps headers and body, except for
+  sign in codes, password resets and other private links. Entries can be read, resent and
+  deleted. They are pruned nightly (`snapshot_mail_daily`, 30 days by default). There is a
+  test send and a Brevo key check.
+  New option `snapshot_mail_settings`, new events `mail.*` (area Email), new CLI
+  `wp snap mail status|test|check|log|resend|install`, new filters `snap/mail/*`, new action
+  `snap/mail/private`. The emailed two factor code is marked private. The Status tab gains
+  an Email delivery check. The field partial gains a `secret` type.
+- Email, second round: the Brevo API key is set in the admin and stored encrypted (the two
+  factor vault). It is checked against Brevo when you save it. The account, credits and
+  verified senders are kept in the new option `snapshot_mail_brevo`, and a From address that
+  Brevo does not list gets a warning. New failure alerts, by email and an optional encrypted
+  Slack, Discord or Google Chat webhook. The first failure alerts at once, and later failures
+  are grouped every 15 minutes (`snapshot_mail_alert_queue`, cron `snapshot_mail_alert_flush`).
+  There is a test alert. Also new: a CSV export of the email log, and an **Email delivery**
+  dashboard widget. New events `mail.alert_sent` and `mail.log_exported`. New CLI
+  `wp snap mail alert-test`.
+
 ## [2.1.0] - 2026-11-12
 
 - Snapshot OS: new `Snapshot\Remote` class (`Remote::API` 1), a stable in-process API for

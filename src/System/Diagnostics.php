@@ -208,6 +208,7 @@ class Diagnostics
             $this->check('persistent_object_cache', __('Persistent object cache', 'snapshot-core'), wp_using_ext_object_cache() ? __('On', 'snapshot-core') : __('Off', 'snapshot-core'), wp_using_ext_object_cache() ? 'ok' : 'info', wp_using_ext_object_cache() ? '' : __('Redis or Memcached makes the admin faster on busy sites.', 'snapshot-core')),
             $this->check('advanced_custom_fields_pro', __('Advanced Custom Fields Pro', 'snapshot-core'), $acf !== '' ? $acf : __('Not active', 'snapshot-core'), $acf !== '' && class_exists('ACF') && defined('ACF_PRO') ? 'ok' : 'fail', $acf !== '' ? '' : __('The page builder and every field need ACF Pro.', 'snapshot-core')),
             $this->check('active_plugins', __('Active plugins', 'snapshot-core'), (string) count($plugins), 'info', implode(', ', array_map(fn ($plugin) => dirname($plugin) !== '.' ? dirname($plugin) : $plugin, $plugins))),
+            $this->mailCheck(),
             $this->check('timezone', __('Timezone', 'snapshot-core'), wp_timezone_string(), str_starts_with(wp_timezone_string(), '+') || str_starts_with(wp_timezone_string(), '-') ? 'warn' : 'ok', str_starts_with(wp_timezone_string(), '+') || str_starts_with(wp_timezone_string(), '-') ? __('A city timezone follows daylight saving; a UTC offset does not.', 'snapshot-core') : ''),
         ];
     }
@@ -272,6 +273,26 @@ class Diagnostics
             $this->check('vite_dev_server', __('Vite dev server', 'snapshot-core'), is_file($hot) ? __('Hot file present', 'snapshot-core') : __('Not in use', 'snapshot-core'), is_file($hot) && wp_get_environment_type() === 'production' ? 'fail' : 'ok', is_file($hot) ? __('public/hot makes every page load assets from a local dev server. Delete it on a live site.', 'snapshot-core') : ''),
             $this->check('security_manifest', __('Security manifest', 'snapshot-core'), is_file($securityManifest) ? sprintf(__('Written %s ago', 'snapshot-core'), human_time_diff((int) filemtime($securityManifest))) : __('Absent', 'snapshot-core'), is_file($securityManifest) || wp_get_environment_type() !== 'production' ? 'ok' : 'warn', is_file($securityManifest) ? '' : __('The deploy writes it. Without it the file scan baselines the theme instead.', 'snapshot-core')),
         ];
+    }
+
+    private function mailCheck(): array
+    {
+        if (! function_exists('snap_mail')) {
+            return $this->check('email_delivery', __('Email delivery', 'snapshot-core'), __('Unknown', 'snapshot-core'), 'info');
+        }
+
+        $mailer = snap_mail();
+        $transport = $mailer->transport();
+        $label = snap_mail_transports()[$transport] ?? $transport;
+        $failed = $mailer->log()->stats(1)['failed'] ?? 0;
+
+        return match (true) {
+            $transport === 'brevo' && $mailer->settings()->string('brevo_key') === '' => $this->check('email_delivery', __('Email delivery', 'snapshot-core'), $label, 'fail', __('Brevo is chosen but no API key is set. Add it under Snapshot, Email.', 'snapshot-core')),
+            $transport === 'simulate' => $this->check('email_delivery', __('Email delivery', 'snapshot-core'), $label, wp_get_environment_type() === 'production' ? 'fail' : 'warn', __('No email leaves the site. Right for staging, wrong for a live site.', 'snapshot-core')),
+            $failed > 0 => $this->check('email_delivery', __('Email delivery', 'snapshot-core'), $label, 'warn', sprintf(_n('%d email failed in the last day. See Snapshot, Email.', '%d emails failed in the last day. See Snapshot, Email.', $failed, 'snapshot-core'), $failed)),
+            $transport === 'default' => $this->check('email_delivery', __('Email delivery', 'snapshot-core'), $label, wp_get_environment_type() === 'production' ? 'warn' : 'info', __('PHP mail often lands in spam or is blocked by the host. Send through Brevo under Snapshot, Email.', 'snapshot-core')),
+            default => $this->check('email_delivery', __('Email delivery', 'snapshot-core'), $label, 'ok'),
+        };
     }
 
     private function check(string $key, string $label, string $value, string $status, string $detail = ''): array

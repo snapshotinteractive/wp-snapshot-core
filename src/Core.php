@@ -48,6 +48,9 @@ class Core
         require_once __DIR__.'/../includes/system-defaults.php';
         require_once __DIR__.'/../includes/system.php';
 
+        require_once __DIR__.'/../includes/mail-defaults.php';
+        require_once __DIR__.'/../includes/mail.php';
+
         require_once __DIR__.'/../includes/mcp-defaults.php';
         require_once __DIR__.'/../includes/mcp.php';
     }

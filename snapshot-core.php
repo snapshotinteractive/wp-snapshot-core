@@ -6,7 +6,7 @@ use Snapshot\Plugin;
  * Plugin Name:       Snapshot Core
  * Plugin URI:        https://github.com/snapshotinteractive/wp-snapshot-core
  * Description:       Built-in security, SEO, the Snapshot System panel, the activity log and the Snapshot admin for themes built from the Snapshot starter.
- * Version:           2.0.0-dev
+ * Version:           2.2.0-dev
  * Requires at least: 6.9
  * Requires PHP:      8.3
  * Author:            Snapshot Interactive
@@ -23,7 +23,7 @@ if (defined('SNAPSHOT_CORE_FILE')) {
 }
 
 define('SNAPSHOT_CORE_FILE', __FILE__);
-define('SNAPSHOT_CORE_VERSION', '2.0.0-dev');
+define('SNAPSHOT_CORE_VERSION', '2.2.0-dev');
 
 if (is_file(__DIR__.'/vendor-prefixed/autoload.php')) {
     require_once __DIR__.'/vendor-prefixed/autoload.php';

@@ -49,6 +49,8 @@ class EmailCode
             $site,
         ]);
 
+        do_action('snap/mail/private');
+
         return (bool) wp_mail($user->user_email, sprintf(__('[%s] Your sign in code', 'snapshot-core'), $site), $body);
     }
 

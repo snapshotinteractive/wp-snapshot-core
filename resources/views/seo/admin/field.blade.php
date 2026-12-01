@@ -63,6 +63,11 @@
           <button type="button" class="button-link" data-snap-image-clear @if (! $value) hidden @endif>{{ __('Use the inherited image', 'snapshot-core') }}</button>
         </p>
       </div>
+    @elseif ($type === 'secret')
+      <input type="password" id="{{ $id }}" name="{{ $name }}" value="" class="regular-text code" autocomplete="new-password" spellcheck="false" aria-describedby="{{ $help }}" placeholder="{{ ($field['hint'] ?? '') !== '' ? sprintf(__('Saved, ending %s. Type to replace it.', 'snapshot-core'), $field['hint']) : __('Not set', 'snapshot-core') }}" @disabled($field['locked'])>
+      @if (! $field['locked'] && ($field['hint'] ?? '') !== '')
+        <label class="snap-inline"><input type="checkbox" name="{{ ($prefix ?? 'snapshot_seo').'['.$field['key'].'__clear]' }}" value="1"> {{ __('Remove the saved key', 'snapshot-core') }}</label>
+      @endif
     @elseif ($type === 'key')
       <p><code>{{ $value ?: __('Created on first use', 'snapshot-core') }}</code></p>
       @if (! $field['locked'])

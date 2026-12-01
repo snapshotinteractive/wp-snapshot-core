@@ -343,6 +343,11 @@ class Panel
         ];
     }
 
+    private function dataMail(): array
+    {
+        return snap_mail()->admin()->data();
+    }
+
     private function dataMcp(): array
     {
         $tokens = snap_mcp()->tokens();

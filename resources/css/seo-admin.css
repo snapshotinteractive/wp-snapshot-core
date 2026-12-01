@@ -807,6 +807,15 @@ tr.is-disabled td {
   border-radius: var(--radius-button);
 }
 
+.snap-mail-preview {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 28rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
 .snap-activity-table td:first-child {
   white-space: nowrap;
 }
